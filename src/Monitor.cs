@@ -423,7 +423,9 @@ namespace WtKillSounds
                 info.AttackerVehicle = ExtractVehicle(message.Substring(0, match.Index));
                 info.VictimVehicle = ExtractVehicle(rest);
                 info.Kind = ClassifyVictim(rest, victim);
-                info.Aircraft = IsAirVerb(i);
+                // AI aircraft are reported with "destroyed" as well, but they
+                // carry the [ai] marker; without it an AI victim is a ground unit.
+                info.Aircraft = IsAirVerb(i) || AiMarker.IsMatch(rest);
                 return info;
             }
             return null;
