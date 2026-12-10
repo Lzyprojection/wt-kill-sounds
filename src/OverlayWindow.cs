@@ -1228,9 +1228,13 @@ namespace WtKillSounds
             g.CompositingMode = CompositingMode.SourceCopy;
             if (!_dirty.IsEmpty)
             {
+                // A small inflation avoids a one-pixel anti-aliased seam that
+                // would otherwise survive the clear and leave a faint ghost.
+                RectangleF clearRect = _dirty;
+                clearRect.Inflate(2f, 2f);
                 using (SolidBrush clear = new SolidBrush(Color.Transparent))
                 {
-                    g.FillRectangle(clear, _dirty);
+                    g.FillRectangle(clear, clearRect);
                 }
             }
             g.CompositingMode = CompositingMode.SourceOver;
@@ -1290,6 +1294,7 @@ namespace WtKillSounds
                 float rowLeft = anchorX - 300f + _settings.OverlayIconDx;
                 float rowY = baseY - 52f + _settings.OverlayIconDy;
                 float pointer = rowLeft;
+                RectangleF rowDirty = RectangleF.Empty;
                 for (int i = 0; i < _icons.Count; i++)
                 {
                     KillIcon icon = _icons[i];
@@ -1310,12 +1315,21 @@ namespace WtKillSounds
                     }
                     _painter.DrawKillIcon(g, icon.Aircraft, icon.X, rowY, OverlayPainter.IconHeightUnits,
                         age, alpha * fade);
+
+                    // Cover the icon's *current* position: it is still sliding
+                    // left after the previous icon expired, and the settled row
+                    // rectangle may not include where it was drawn this frame.
+                    float drawnWidth = width * 1.18f + 24f;
+                    float drawnHeight = OverlayPainter.IconHeightUnits * 1.18f + 28f;
+                    rowDirty = Union(rowDirty, new RectangleF(icon.X - drawnWidth / 2f,
+                        rowY - drawnHeight / 2f, drawnWidth, drawnHeight));
                     pointer += width + OverlayPainter.IconGapUnits;
                 }
                 _iconLayoutDirty = false;
-                dirty = Union(dirty, new RectangleF(rowLeft - 24f,
+                rowDirty = Union(rowDirty, new RectangleF(rowLeft - 24f,
                     rowY - OverlayPainter.IconHeightUnits / 2f - 24f,
                     Math.Max(60f, pointer - rowLeft) + 48f, OverlayPainter.IconHeightUnits + 48f));
+                dirty = Union(dirty, rowDirty);
             }
             else
             {
