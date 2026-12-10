@@ -1,4 +1,4 @@
-﻿param([string]$Notes = '', [string]$Version = '')
+param([string]$Notes = '', [string]$Version = '')
 
 $ErrorActionPreference = 'Stop'
 
@@ -43,7 +43,7 @@ $manifest = [ordered]@{
     size = $size
     notes = $Notes
 }
-$manifest | ConvertTo-Json | Set-Content -Path (Join-Path $dist 'update.json') -Encoding UTF8
+$manifest | ConvertTo-Json | ForEach-Object { [System.IO.File]::WriteAllText((Join-Path $dist 'update.json'), $_, (New-Object System.Text.UTF8Encoding($false))) }
 
 $upload = Join-Path $dist 'upload'
 if (Test-Path $upload) { Remove-Item $upload -Recurse -Force }
