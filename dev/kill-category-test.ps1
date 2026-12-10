@@ -1,10 +1,25 @@
-﻿param([switch]$Restart)
+param([switch]$Restart)
 
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$node = 'C:\Users\Lzyprojection\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-if (-not (Test-Path $node)) { throw "node not found: $node" }
+$node = $env:WTK_NODE
+if ([string]::IsNullOrWhiteSpace($node)) {
+    $cmd = Get-Command node -ErrorAction SilentlyContinue
+    if ($cmd) { $node = $cmd.Source }
+}
+if ([string]::IsNullOrWhiteSpace($node)) {
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe'),
+        (Join-Path $env:ProgramFiles 'nodejs\node.exe')
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { $node = $candidate; break }
+    }
+}
+if ([string]::IsNullOrWhiteSpace($node) -or -not (Test-Path $node)) {
+    throw "node not found; put node on PATH or set WTK_NODE to node.exe"
+}
 
 $exe = Join-Path $env:TEMP 'WtKillSounds-category-test.exe'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build.ps1') -OutFile $exe

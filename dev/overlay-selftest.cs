@@ -32,7 +32,6 @@ namespace WtKillSounds
             else if (mode == "edit") RunEdit(outDir);
             else if (mode == "paint") RunPaint(outDir);
             else if (mode == "bench") RunBench();
-            else if (mode == "stream") RunStream(outDir);
             else if (mode == "hero") RunHero(outDir);
             else RunRender(outDir);
 

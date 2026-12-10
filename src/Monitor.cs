@@ -185,6 +185,7 @@ namespace WtKillSounds
                 {
                     _baseline = true;
                     _lastDamageId = -1;
+                    _lastEventId = -1;
                 }
             }
             catch (Exception ex)
@@ -197,6 +198,7 @@ namespace WtKillSounds
                 }
                 _baseline = true;
                 _lastDamageId = -1;
+                _lastEventId = -1;
             }
 
             RaiseStatus();

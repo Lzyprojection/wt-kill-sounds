@@ -701,8 +701,10 @@ namespace WtKillSounds
             Rectangle bounds = desktop.CurrentBounds;
             _settings.StreamX = bounds.X;
             _settings.StreamY = bounds.Y;
-            _settings.StreamWidth = bounds.Width;
-            _settings.StreamHeight = bounds.Height;
+            // Persist the client size: the window is recreated with ClientSize,
+            // so saving Bounds would add the frame size on every restart.
+            _settings.StreamWidth = desktop.ClientSize.Width;
+            _settings.StreamHeight = desktop.ClientSize.Height;
             _settings.Save();
         }
 

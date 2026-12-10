@@ -3,8 +3,7 @@ param([string]$Notes = '', [string]$Version = '')
 $ErrorActionPreference = 'Stop'
 
 $app = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$root = Split-Path -Parent $app
-$dist = Join-Path $root 'dist'
+$dist = Join-Path $app 'dist'
 $release = Join-Path $dist 'WtKillSounds'
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
@@ -14,20 +13,24 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = "$($match.Groups[1].Value).$($match.Groups[2].Value).$($match.Groups[3].Value)"
 }
 
+# Start from a clean staging folder so a fresh clone publishes the same zip
+# as a machine that has released before.
+if (Test-Path $release) { Remove-Item $release -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $release | Out-Null
+
+$sourceNotice = Join-Path $app 'dist-src\使用说明.txt'
+if (-not (Test-Path $sourceNotice)) { throw "missing source notice: $sourceNotice" }
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $app 'build.ps1') -OutFile (Join-Path $release 'WtKillSounds.exe')
 if ($LASTEXITCODE -ne 0) { throw 'build failed' }
 
 $notice = Join-Path $release '使用说明.txt'
-if (Test-Path $notice) {
-    $lines = Get-Content $notice -Encoding UTF8
-    if ($lines.Count -gt 0) {
-        $lines[0] = '战争雷霆击杀音效  v' + $Version
-        Set-Content -Path $notice -Value $lines -Encoding UTF8
-    }
-    $firstLine = Get-Content $notice -Encoding UTF8 -TotalCount 1
-    if ($firstLine -notlike "*v$Version*") { throw "使用说明.txt version line was not updated: $firstLine" }
-}
+Copy-Item $sourceNotice $notice -Force
+$lines = Get-Content $notice -Encoding UTF8
+if ($lines.Count -eq 0) { throw 'empty 使用说明.txt' }
+$lines[0] = '战争雷霆击杀音效  v' + $Version
+Set-Content -Path $notice -Value $lines -Encoding UTF8
+$firstLine = Get-Content $notice -Encoding UTF8 -TotalCount 1
+if ($firstLine -notlike "*v$Version*") { throw "使用说明.txt version line was not updated: $firstLine" }
 
 $zip = Join-Path $dist ("WtKillSounds-$Version-win64.zip")
 if (Test-Path $zip) { Remove-Item $zip -Force }
