@@ -1,4 +1,4 @@
-param([string]$Notes = '', [string]$Version = '')
+﻿param([string]$Notes = '', [string]$Version = '')
 
 $ErrorActionPreference = 'Stop'
 
