@@ -1,0 +1,5 @@
+dist/
+dev/overlay-shots/
+*.exe
+*.pdb
+obj/
