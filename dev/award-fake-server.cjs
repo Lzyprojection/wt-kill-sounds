@@ -30,18 +30,24 @@ const awards = [
   'Dogbolter (HMS Rodney) has delivered the first strike!',
 ]
 
+const ARMY = process.env.WTK_ARMY || 'air'
+const ATTACKER = ARMY === 'air' ? 'F-16C' : 'M4A2'
+const NORMAL_KILL = ARMY === 'air'
+  ? '玩家甲 (' + ATTACKER + ') shot down Bandit (Su-27)'
+  : '玩家甲 (' + ATTACKER + ') destroyed Bandit (Su-27)'
+
 const kills = [
   'Squadmate (F-16C) destroyed weapons/aim_120c/short',
-  '玩家甲 (F-16C) destroyed Howitzer',
+  '玩家甲 (' + ATTACKER + ') destroyed Howitzer',
   'Stranger (F-16C) destroyed BTR-152A',
-  '玩家甲 (F-16C) shot down Bandit (Su-27)',
+  NORMAL_KILL,
 ]
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1')
   res.setHeader('content-type', 'application/json')
   if (url.pathname === '/indicators') {
-    res.end(JSON.stringify({ valid: true, army: 'tank' }))
+    res.end(JSON.stringify({ valid: true, army: ARMY }))
     return
   }
   if (url.pathname === '/hudmsg') {

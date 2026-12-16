@@ -84,6 +84,7 @@ namespace WtKillSounds
         private bool _baseline = true;
         private int _lastDamageId = -1;
         private int _lastEventId = -1;
+        private string _army = string.Empty;
 
         private bool _connected;
         private bool _inBattle;
@@ -169,11 +170,15 @@ namespace WtKillSounds
             {
                 Dictionary<string, object> indicators = GetJson(settings.BaseUrl, "/indicators", 2500);
                 bool valid = indicators != null && AsBool(Get(indicators, "valid"));
+                // army is "air" / "helicopter" in the air, "ground" or "tank" on
+                // the ground; an empty value means the client did not report it.
+                string army = valid ? AsString(Get(indicators, "army")) : string.Empty;
 
                 lock (_gate)
                 {
                     _connected = true;
                     _inBattle = valid;
+                    _army = army;
                     _error = null;
                 }
 
@@ -194,6 +199,7 @@ namespace WtKillSounds
                 {
                     _connected = false;
                     _inBattle = false;
+                    _army = string.Empty;
                     _error = ClassifyError(ex);
                 }
                 _baseline = true;
@@ -227,6 +233,8 @@ namespace WtKillSounds
                 return left.Id.CompareTo(right.Id);
             });
 
+            string army;
+            lock (_gate) { army = _army; }
             List<KillInfo> matches = new List<KillInfo>();
             List<KillInfo> deaths = new List<KillInfo>();
             List<KillInfo> specials = new List<KillInfo>();
@@ -252,6 +260,14 @@ namespace WtKillSounds
 
                     if (SpecialCategoryEnabled(settings, kill.Kind))
                     {
+                        // A ground vehicle destroying AI ground is an ordinary
+                        // kill (it uses the normal kill sound); the special AI
+                        // sound is kept for aircraft attacks and unknown cases.
+                        if (kill.Kind == KillVictim.AiGround && mine && IsGroundArmy(army))
+                        {
+                            matches.Add(kill);
+                            continue;
+                        }
                         // Any unit can take a missile down, so those are announced
                         // whoever the attacker is; AI ground kills still follow the
                         // normal ownership setting.
@@ -544,6 +560,14 @@ namespace WtKillSounds
             if (plain.Length == 0) return true;
             if (plain == "you" || plain == "你" || plain == "вы") return true;
             return IsMine(who, playerName);
+        }
+
+        internal static bool IsGroundArmy(string army)
+        {
+            if (string.IsNullOrEmpty(army)) return false;
+            string value = army.Trim();
+            return string.Equals(value, "ground", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(value, "tank", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool SpecialCategoryEnabled(AppSettings settings, KillVictim kind)
