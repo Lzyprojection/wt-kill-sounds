@@ -1,7 +1,7 @@
 {
-    "version":  "1.11.3",
-    "url":  "WtKillSounds-1.11.3-win64.zip",
-    "sha256":  "f49bcffdf49df9e5d6d1367294744aafef64f02dc142636384c7b6ba2fee06db",
-    "size":  1410470,
-    "notes":  "- 修复：击杀图标淡出后偶尔残留不消失（图标左移补位时，脏矩形没有覆盖滑动中的实际位置）"
+    "version":  "1.11.4",
+    "url":  "WtKillSounds-1.11.4-win64.zip",
+    "sha256":  "fe13af35b5e6d428c1e084f3c4ebd962f8485f9483e7c7f0c28ff9548dd2353f",
+    "size":  1410804,
+    "notes":  "- 地面载具击毁地面 AI 时改为播放普通击杀音（空袭击毁地面 AI 仍用特殊击杀音效）"
 }
